@@ -3,6 +3,7 @@
 use App\Http\Controllers\KatalogController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -25,3 +26,9 @@ Route::post('/keranjang/update', [CartController::class, 'update'])
 
 Route::post('/keranjang/hapus', [CartController::class, 'remove'])
     ->name('keranjang.hapus');
+
+Route::get('/checkout', [CheckoutController::class, 'index'])
+    ->name('checkout.index');
+
+Route::post('/checkout', [CheckoutController::class, 'store'])
+    ->name('checkout.store');

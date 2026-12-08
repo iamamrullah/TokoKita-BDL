@@ -9,45 +9,47 @@ class KatalogController extends Controller
 {
     public function index(Request $request)
     {
-
         $request->validate([
-            'search' => 'nullable|string|max:50',
+            'q' => 'nullable|string|max:50',
             'kategori' => 'nullable|string|max:30',
-            'harga_min' => 'nullable|numeric|min:0',
-            'harga_max' => 'nullable|numeric|min:0|gte:harga_min',
-            'sort' => 'nullable|in:harga_asc,harga_desc,nama',
+            'min' => 'nullable|numeric|min:0',
+            'max' => 'nullable|numeric|min:0|gte:min',
+            'urut' => 'nullable|in:default,termurah,termahal,nama',
         ]);
 
         $query = Produk::query();
 
-        
-        if ($request->filled('search')) {
+        // Pencarian nama produk
+        if ($request->filled('q')) {
             $query->where(
                 'nama_produk',
                 'like',
-                '%' . $request->search . '%'
+                '%' . $request->q . '%'
             );
         }
 
-        
+        // Filter kategori
         if ($request->filled('kategori')) {
             $query->where('kategori', $request->kategori);
         }
 
-        if ($request->filled('harga_min')) {
-            $query->where('harga', '>=', $request->harga_min);
+        // Filter harga minimum
+        if ($request->filled('min')) {
+            $query->where('harga', '>=', $request->min);
         }
 
-        if ($request->filled('harga_max')) {
-            $query->where('harga', '<=', $request->harga_max);
+        // Filter harga maksimum
+        if ($request->filled('max')) {
+            $query->where('harga', '<=', $request->max);
         }
 
-        switch ($request->input('sort')) {
-            case 'harga_asc':
+        // Pengurutan produk
+        switch ($request->input('urut', 'default')) {
+            case 'termurah':
                 $query->orderBy('harga', 'asc');
                 break;
 
-            case 'harga_desc':
+            case 'termahal':
                 $query->orderBy('harga', 'desc');
                 break;
 
@@ -56,13 +58,30 @@ class KatalogController extends Controller
                 break;
 
             default:
-                $query->orderBy('nama_produk', 'asc');
+                $query->orderBy('id_produk', 'asc');
                 break;
         }
 
-        $produk = $query->paginate(10)->withQueryString();
+        $produks = $query->paginate(10)->withQueryString();
 
-        return view('katalog.index', compact('produk'));
+        // Daftar kategori untuk filter
+        $kategoriList = Produk::query()
+            ->select('kategori')
+            ->distinct()
+            ->orderBy('kategori')
+            ->pluck('kategori');
+
+        // Jumlah seluruh barang di keranjang
+        $cart = $request->session()->get('cart', []);
+
+        $jumlahKeranjang = collect($cart)
+            ->sum('jumlah');
+
+        return view('pelanggan.katalog', compact(
+            'produks',
+            'kategoriList',
+            'jumlahKeranjang'
+        ));
     }
 
     public function show(string $id)
