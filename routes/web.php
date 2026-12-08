@@ -14,8 +14,14 @@ Route::get('/katalog', [KatalogController::class, 'index'])
 Route::get('/katalog/{id}', [KatalogController::class, 'show'])
     ->name('katalog.show');
 
-Route::get('/cart', [CartController::class, 'index'])
-    ->name('cart.index');
+Route::get('/keranjang', [CartController::class, 'index'])
+    ->name('keranjang.index');
 
-Route::post('/cart/{id}/add', [CartController::class, 'add'])
-    ->name('cart.add'); 
+Route::post('/keranjang/tambah', [CartController::class, 'add'])
+    ->name('keranjang.tambah');
+
+Route::post('/keranjang/update', [CartController::class, 'update'])
+    ->name('keranjang.update');
+
+Route::post('/keranjang/hapus', [CartController::class, 'remove'])
+    ->name('keranjang.hapus');
