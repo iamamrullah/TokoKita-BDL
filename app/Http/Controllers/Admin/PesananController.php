@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class PesananController extends Controller
 {
@@ -141,5 +142,65 @@ class PesananController extends Controller
         ];
 
         return view('admin.pesanan.detail', compact('detail'));
+    }
+
+
+    // ==========================================
+    // MENGUBAH STATUS PESANAN
+    // ==========================================
+
+    public function updateStatus(Request $request, string $idPesanan)
+    {
+        $data = $request->validate([
+            'status' => [
+                'required',
+                'in:dikirim,selesai,batal'
+            ],
+        ]);
+
+        DB::transaction(function () use ($idPesanan, $data) {
+
+            // Mengunci pesanan selama proses perubahan status
+            $pesanan = DB::table('pesanan')
+                ->where('id_pesanan', $idPesanan)
+                ->lockForUpdate()
+                ->first();
+
+            abort_if(
+                $pesanan === null,
+                404,
+                'Pesanan tidak ditemukan.'
+            );
+
+            // Aturan perubahan status sesuai modul
+            $transisiStatus = [
+                'diproses' => ['dikirim', 'batal'],
+                'dikirim' => ['selesai'],
+                'selesai' => [],
+                'batal' => [],
+            ];
+
+            $statusDiizinkan = $transisiStatus[$pesanan->status] ?? [];
+
+            if (!in_array($data['status'], $statusDiizinkan, true)) {
+                throw ValidationException::withMessages([
+                    'status' => 'Perubahan status tidak diizinkan. Status pesanan saat ini tidak dapat diubah ke status tersebut.',
+                ]);
+            }
+
+            // Memperbarui status pesanan
+            DB::table('pesanan')
+                ->where('id_pesanan', $idPesanan)
+                ->update([
+                    'status' => $data['status'],
+                ]);
+        });
+
+        return redirect()
+            ->route('admin.pesanan.show', $idPesanan)
+            ->with(
+                'success',
+                'Status pesanan berhasil diperbarui menjadi ' . $data['status'] . '.'
+            );
     }
 }

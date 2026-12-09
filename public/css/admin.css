@@ -940,3 +940,69 @@ a {
         font-size: 12px;
     }
 }
+
+
+/* =================================
+   MANAJEMEN STATUS PESANAN
+================================= */
+
+.status-management {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.status-update-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.status-update-form select {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--text-dark);
+    font-size: 13px;
+}
+
+.status-final-note {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.status-feedback {
+    padding: 13px 16px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.status-feedback.success {
+    background: #E5F7EF;
+    color: #239B62;
+}
+
+.status-feedback.error {
+    background: #FFF0F0;
+    color: #C53030;
+}
+
+@media (max-width: 600px) {
+    .status-management {
+        align-items: stretch;
+    }
+
+    .status-update-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .status-update-form select,
+    .status-update-form button {
+        width: 100%;
+    }
+}

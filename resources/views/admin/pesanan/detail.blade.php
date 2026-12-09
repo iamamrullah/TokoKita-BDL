@@ -6,6 +6,18 @@
 
 @section('content')
 
+@if (session('success'))
+    <div class="status-feedback success">
+        {{ session('success') }}
+    </div>
+@endif
+
+@if ($errors->has('status'))
+    <div class="status-feedback error">
+        {{ $errors->first('status') }}
+    </div>
+@endif
+
     {{-- Header Halaman --}}
     <div class="welcome-section detail-page-header">
         <div>
@@ -27,9 +39,73 @@
                 <p>Tanggal: {{ $detail['tanggal_pesanan'] }}</p>
             </div>
 
+
+        <div class="status-management">
+
+            {{-- Status saat ini --}}
             <span class="status-badge">
-                {{ $detail['status'] }}
+                {{ ucfirst($detail['status']) }}
             </span>
+
+            {{-- Status diproses --}}
+            @if ($detail['status'] === 'diproses')
+
+                <form
+                    action="{{ route('admin.pesanan.update-status', $detail['id_pesanan']) }}"
+                    method="POST"
+                    class="status-update-form"
+                >
+                    @csrf
+                    @method('PATCH')
+
+                    <select name="status" required>
+                        <option value="">Pilih status berikutnya</option>
+                        <option value="dikirim">Dikirim</option>
+                        <option value="batal">Dibatalkan</option>
+                    </select>
+
+                    <button
+                        type="submit"
+                        class="btn-primary"
+                        onclick="return confirm('Yakin ingin mengubah status pesanan?')"
+                    >
+                        Simpan Status
+                    </button>
+                </form>
+
+            {{-- Status dikirim --}}
+            @elseif ($detail['status'] === 'dikirim')
+
+                <form
+                    action="{{ route('admin.pesanan.update-status', $detail['id_pesanan']) }}"
+                    method="POST"
+                    class="status-update-form"
+                >
+                    @csrf
+                    @method('PATCH')
+
+                    <input type="hidden" name="status" value="selesai">
+
+                    <button
+                        type="submit"
+                        class="btn-primary"
+                        onclick="return confirm('Konfirmasi pesanan telah selesai?')"
+                    >
+                        Tandai Selesai
+                    </button>
+                </form>
+
+            {{-- Status akhir --}}
+            @else
+
+                <small class="status-final-note">
+                    Status pesanan sudah final dan tidak dapat diubah.
+                </small>
+
+            @endif
+
+        </div>
+
         </div>
 
         <hr>

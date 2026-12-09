@@ -153,6 +153,11 @@ Route::middleware('admin.auth')
             ->whereNumber('idPesanan')
             ->name('pesanan.show');
 
+        // Mengubah status pesanan
+        Route::patch('/pesanan/{idPesanan}/status', [PesananController::class, 'updateStatus'])
+            ->whereNumber('idPesanan')
+            ->name('pesanan.update-status');
+
 
         // ======================================
         // LAPORAN
