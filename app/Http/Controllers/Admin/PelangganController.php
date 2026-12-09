@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class PelangganController extends Controller
 {
+    // Menampilkan daftar pelanggan, pencarian, dan pagination
     public function index(Request $request)
     {
         $input = $request->validate([
@@ -27,13 +29,25 @@ class PelangganController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return response()->json($pelanggan);
+        return view('admin.pelanggan', compact('pelanggan'));
     }
 
+    // Menampilkan form tambah pelanggan
+    public function create()
+    {
+        return view('admin.pelanggan.create');
+    }
+
+    // Menyimpan pelanggan baru
     public function store(Request $request)
     {
         $data = $request->validate([
-            'id_pelanggan' => ['required', 'string', 'size:3', 'unique:pelanggan,id_pelanggan'],
+            'id_pelanggan' => [
+                'required',
+                'string',
+                'size:3',
+                'unique:pelanggan,id_pelanggan'
+            ],
             'nama' => ['required', 'string', 'max:50'],
             'kota' => ['nullable', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:50', 'unique:pelanggan,email'],
@@ -53,6 +67,7 @@ class PelangganController extends Controller
             ->with('success', 'Pelanggan berhasil ditambahkan.');
     }
 
+    // Menampilkan form edit pelanggan
     public function edit(string $idPelanggan)
     {
         $pelanggan = DB::table('pelanggan')
@@ -61,17 +76,20 @@ class PelangganController extends Controller
 
         abort_if($pelanggan === null, 404, 'Pelanggan tidak ditemukan.');
 
-        return response()->json($pelanggan);
+        return view('admin.pelanggan.edit', compact('pelanggan'));
     }
 
+    // Memperbarui pelanggan
     public function update(Request $request, string $idPelanggan)
     {
-        $query = DB::table('pelanggan')->where('id_pelanggan', $idPelanggan);
+        $query = DB::table('pelanggan')
+            ->where('id_pelanggan', $idPelanggan);
+
         $pelanggan = $query->first();
 
         abort_if($pelanggan === null, 404, 'Pelanggan tidak ditemukan.');
 
-        $emailUnik = \Illuminate\Validation\Rule::unique('pelanggan', 'email')
+        $emailUnik = Rule::unique('pelanggan', 'email')
             ->ignore($pelanggan->id_pelanggan, 'id_pelanggan');
 
         $data = $request->validate([
@@ -83,20 +101,26 @@ class PelangganController extends Controller
         $query->update($data);
 
         if ($request->expectsJson()) {
-            return response()->json(['message' => 'Pelanggan berhasil diperbarui.']);
+            return response()->json([
+                'message' => 'Pelanggan berhasil diperbarui.'
+            ]);
         }
 
-        return redirect()->route('admin.pelanggan.index')
+        return redirect()
+            ->route('admin.pelanggan.index')
             ->with('success', 'Pelanggan berhasil diperbarui.');
     }
 
+    // Menghapus pelanggan
     public function destroy(Request $request, string $idPelanggan)
     {
         try {
             $jumlahTerhapus = DB::table('pelanggan')
                 ->where('id_pelanggan', $idPelanggan)
                 ->delete();
+
         } catch (\Illuminate\Database\QueryException $error) {
+
             if ((int) ($error->errorInfo[1] ?? 0) !== 1451) {
                 throw $error;
             }
@@ -107,16 +131,21 @@ class PelangganController extends Controller
                 return response()->json(['message' => $pesan], 409);
             }
 
-            return redirect()->route('admin.pelanggan.index')->with('error', $pesan);
+            return redirect()
+                ->route('admin.pelanggan.index')
+                ->with('error', $pesan);
         }
 
         abort_if($jumlahTerhapus === 0, 404, 'Pelanggan tidak ditemukan.');
 
         if ($request->expectsJson()) {
-            return response()->json(['message' => 'Pelanggan berhasil dihapus.']);
+            return response()->json([
+                'message' => 'Pelanggan berhasil dihapus.'
+            ]);
         }
 
-        return redirect()->route('admin.pelanggan.index')
+        return redirect()
+            ->route('admin.pelanggan.index')
             ->with('success', 'Pelanggan berhasil dihapus.');
     }
 }
