@@ -896,3 +896,47 @@ a {
         font-size: 9px;
     }
 }
+
+
+/* =================================
+   NAVBAR ADMIN - LOGOUT
+================================= */
+
+.navbar-profile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.logout-form {
+    margin: 0;
+}
+
+.btn-logout {
+    padding: 9px 17px;
+    background: #fff0f0;
+    color: #d64545;
+    border: 1px solid #ffdada;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.btn-logout:hover {
+    background: #d64545;
+    color: white;
+    border-color: #d64545;
+}
+
+@media (max-width: 520px) {
+    .navbar-profile {
+        gap: 8px;
+    }
+
+    .btn-logout {
+        padding: 8px 11px;
+        font-size: 12px;
+    }
+}

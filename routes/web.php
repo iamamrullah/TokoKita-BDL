@@ -1,64 +1,173 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\PelangganController;
+use App\Http\Controllers\Admin\PesananController;
 use App\Http\Controllers\Admin\ProdukController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\KatalogController;
 use Illuminate\Support\Facades\Route;
+
+
+// ==========================================
+// HALAMAN UTAMA
+// ==========================================
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-if (app()->isLocal()) {
-    Route::get('/admin/dashboard', [DashboardController::class, 'index'])
-        ->name('admin.dashboard');
 
-    Route::get('/admin/produk/tambah', [ProdukController::class, 'create'])
-        ->name('admin.produk.create');
+// ==========================================
+// KATALOG PELANGGAN
+// ==========================================
 
-    Route::get('/admin/produk', [ProdukController::class, 'index'])
-        ->name('admin.produk.index');
+Route::get('/katalog', [KatalogController::class, 'index'])
+    ->name('katalog.index');
 
-    Route::post('/admin/produk', [ProdukController::class, 'store'])
-        ->name('admin.produk.store');
+Route::get('/katalog/{id}', [KatalogController::class, 'show'])
+    ->name('katalog.show');
 
-    Route::get('/admin/produk/{idProduk}/edit', [ProdukController::class, 'edit'])
-        ->name('admin.produk.edit');
 
-    Route::patch('/admin/produk/{idProduk}', [ProdukController::class, 'update'])
-        ->name('admin.produk.update');
+// ==========================================
+// KERANJANG BELANJA
+// ==========================================
 
-    Route::delete('/admin/produk/{idProduk}', [ProdukController::class, 'destroy'])
-        ->name('admin.produk.destroy');
+Route::get('/keranjang', [CartController::class, 'index'])
+    ->name('keranjang.index');
 
-    Route::get('/admin/pelanggan', [PelangganController::class, 'index'])
-        ->name('admin.pelanggan.index');
+Route::post('/keranjang/tambah', [CartController::class, 'add'])
+    ->name('keranjang.tambah');
 
-    Route::get('/admin/pelanggan/tambah', [PelangganController::class, 'create'])
-        ->name('admin.pelanggan.create');
+Route::post('/keranjang/update', [CartController::class, 'update'])
+    ->name('keranjang.update');
 
-    Route::post('/admin/pelanggan', [PelangganController::class, 'store'])
-        ->name('admin.pelanggan.store');
+Route::post('/keranjang/hapus', [CartController::class, 'remove'])
+    ->name('keranjang.hapus');
 
-    Route::get('/admin/pelanggan/{idPelanggan}/edit', [PelangganController::class, 'edit'])
-        ->name('admin.pelanggan.edit');
 
-    Route::patch('/admin/pelanggan/{idPelanggan}', [PelangganController::class, 'update'])
-        ->name('admin.pelanggan.update');
+// ==========================================
+// CHECKOUT
+// ==========================================
 
-    Route::delete('/admin/pelanggan/{idPelanggan}', [PelangganController::class, 'destroy'])
-        ->name('admin.pelanggan.destroy');
+Route::get('/checkout', [CheckoutController::class, 'index'])
+    ->name('checkout.index');
 
-    Route::get('/admin/laporan', [LaporanController::class, 'index'])
-    ->name('admin.laporan.index');
+Route::post('/checkout', [CheckoutController::class, 'store'])
+    ->name('checkout.store');
 
-    Route::get('/admin/laporan/produk-belum-dipesan', [LaporanController::class, 'produkBelumDipesan'])
-        ->name('admin.laporan.produk-belum-dipesan');
 
-    Route::get('/admin/laporan/pelanggan-per-kota', [LaporanController::class, 'pelangganPerKota'])
-        ->name('admin.laporan.pelanggan-per-kota');
+// ==========================================
+// AUTENTIKASI ADMIN
+// ==========================================
 
-    Route::get('/admin/laporan/pelanggan-belum-memesan', [LaporanController::class, 'pelangganBelumMemesan'])
-        ->name('admin.laporan.pelanggan-belum-memesan');
-}
+// Halaman login
+Route::get('/admin/login', [AdminAuthController::class, 'showLogin'])
+    ->name('admin.login');
+
+// Proses login
+Route::post('/admin/login', [AdminAuthController::class, 'login'])
+    ->middleware('throttle:5,1')
+    ->name('admin.login.process');
+
+
+// ==========================================
+// HALAMAN ADMIN - WAJIB LOGIN
+// ==========================================
+
+Route::middleware('admin.auth')
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        // Logout
+        Route::post('/logout', [AdminAuthController::class, 'logout'])
+            ->name('logout');
+
+
+        // ======================================
+        // DASHBOARD
+        // ======================================
+
+        Route::get('/dashboard', [DashboardController::class, 'index'])
+            ->name('dashboard');
+
+
+        // ======================================
+        // PRODUK
+        // ======================================
+
+        Route::get('/produk/tambah', [ProdukController::class, 'create'])
+            ->name('produk.create');
+
+        Route::get('/produk', [ProdukController::class, 'index'])
+            ->name('produk.index');
+
+        Route::post('/produk', [ProdukController::class, 'store'])
+            ->name('produk.store');
+
+        Route::get('/produk/{idProduk}/edit', [ProdukController::class, 'edit'])
+            ->name('produk.edit');
+
+        Route::patch('/produk/{idProduk}', [ProdukController::class, 'update'])
+            ->name('produk.update');
+
+        Route::delete('/produk/{idProduk}', [ProdukController::class, 'destroy'])
+            ->name('produk.destroy');
+
+
+        // ======================================
+        // PELANGGAN
+        // ======================================
+
+        Route::get('/pelanggan', [PelangganController::class, 'index'])
+            ->name('pelanggan.index');
+
+        Route::get('/pelanggan/tambah', [PelangganController::class, 'create'])
+            ->name('pelanggan.create');
+
+        Route::post('/pelanggan', [PelangganController::class, 'store'])
+            ->name('pelanggan.store');
+
+        Route::get('/pelanggan/{idPelanggan}/edit', [PelangganController::class, 'edit'])
+            ->name('pelanggan.edit');
+
+        Route::patch('/pelanggan/{idPelanggan}', [PelangganController::class, 'update'])
+            ->name('pelanggan.update');
+
+        Route::delete('/pelanggan/{idPelanggan}', [PelangganController::class, 'destroy'])
+            ->name('pelanggan.destroy');
+
+
+        // ======================================
+        // PESANAN
+        // ======================================
+
+        Route::get('/pesanan', [PesananController::class, 'index'])
+            ->name('pesanan.index');
+
+        Route::get('/pesanan/{idPesanan}', [PesananController::class, 'show'])
+            ->whereNumber('idPesanan')
+            ->name('pesanan.show');
+
+
+        // ======================================
+        // LAPORAN
+        // ======================================
+
+        Route::get('/laporan', [LaporanController::class, 'index'])
+            ->name('laporan.index');
+
+        Route::get('/laporan/produk-belum-dipesan', [LaporanController::class, 'produkBelumDipesan'])
+            ->name('laporan.produk-belum-dipesan');
+
+        Route::get('/laporan/pelanggan-per-kota', [LaporanController::class, 'pelangganPerKota'])
+            ->name('laporan.pelanggan-per-kota');
+
+        Route::get('/laporan/pelanggan-belum-memesan', [LaporanController::class, 'pelangganBelumMemesan'])
+            ->name('laporan.pelanggan-belum-memesan');
+
+    });
